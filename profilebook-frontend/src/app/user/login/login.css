@@ -1,0 +1,70 @@
+/* Body and background */
+body {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Card styling */
+.card {
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Card header */
+.card-header {
+  border-radius: 15px 15px 0 0;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
+  background-color: #4f46e5; /* deep purple/blue */
+  color: white;
+  padding: 1rem;
+}
+
+/* Input fields */
+.form-control {
+  border-radius: 10px;
+  padding: 10px 15px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-control:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 5px rgba(79, 70, 229, 0.5);
+  outline: none;
+}
+
+/* Buttons */
+.btn-custom {
+  border-radius: 30px;
+  font-weight: 500;
+  padding: 12px;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn-custom:hover {
+  background-color: #3b36c2;
+  transform: translateY(-2px);
+}
+
+/* Error message */
+p.text-danger {
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+/* Links */

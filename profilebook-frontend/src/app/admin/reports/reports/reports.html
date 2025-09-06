@@ -1,0 +1,88 @@
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+    <h3 class="m-0 text-danger">
+      <i class="bi bi-flag-fill me-2"></i> Admin • Reports
+    </h3>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="/admin/posts">
+        <i class="bi bi-check2-square me-1"></i> Back to Post Approvals
+      </a>
+      <a class="btn btn-outline-secondary" href="/posts">
+        <i class="bi bi-card-text me-1"></i> Back to User Posts
+      </a>
+      <button class="btn btn-danger" (click)="fetchReports()" [disabled]="loading">
+        <i class="bi bi-arrow-repeat me-1"></i>
+        {{ loading ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-md-4">
+          <input [(ngModel)]="q" (input)="applyFilters()" class="form-control"
+                 placeholder="🔍 Filter by reason…" />
+        </div>
+        <div class="col-md-4">
+          <input [(ngModel)]="user" (input)="applyFilters()" class="form-control"
+                 placeholder="👤 Reporting user…" />
+        </div>
+        <div class="col-md-4">
+          <input [(ngModel)]="reported" (input)="applyFilters()" class="form-control"
+                 placeholder="🚫 Reported user…" />
+        </div>
+      </div>
+      <button class="btn btn-sm btn-link text-danger mt-2" (click)="clearFilters()">
+        <i class="bi bi-x-circle"></i> Clear filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Reports Table -->
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-danger text-dark">
+          <tr>
+            <th style="width:80px;">ID</th>
+            <th>Reason</th>
+            <th style="width:200px;">Reporting User</th>
+            <th style="width:200px;">Reported User</th>
+            <th style="width:220px;">Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of filtered">
+            <td class="fw-semibold text-muted">#{{ r.id }}</td>
+            <td>
+              <span class="badge bg-danger-subtle text-danger px-2 py-1">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                {{ r.reason }}
+              </span>
+            </td>
+            <td>
+              <i class="bi bi-person-circle text-secondary me-1"></i>{{ r.reportingUser }}
+            </td>
+            <td>
+              <i class="bi bi-person-x text-danger me-1"></i>{{ r.reportedUser }}
+            </td>
+            <td>
+              <i class="bi bi-clock text-muted me-1"></i>
+              {{ r.time ? (r.time | date:'medium') : '' }}
+            </td>
+          </tr>
+          <tr *ngIf="!loading && !filtered.length">
+            <td colspan="5" class="text-center text-muted py-4">
+              <i class="bi bi-inbox"></i> No reports found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

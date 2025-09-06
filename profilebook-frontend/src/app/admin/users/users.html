@@ -1,0 +1,136 @@
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+    <h3 class="m-0 text-teal">
+      <i class="bi bi-people-fill me-2"></i> Admin • Manage Users
+    </h3>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-info" href="/admin/groups">Groups</a>
+      <a class="btn btn-outline-info" href="/admin/posts">Approve Posts</a>
+      <a class="btn btn-outline-info" href="/admin/reports">Reports</a>
+      <a class="btn btn-outline-dark" href="/posts">Back to Posts</a>
+      <button class="btn btn-primary" (click)="fetch()" [disabled]="loading">
+        <i class="bi bi-arrow-repeat me-1"></i>
+        {{ loading ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-6">
+          <input [(ngModel)]="q" (input)="apply()" class="form-control"
+                 placeholder="🔍 Search by username or userId…" />
+        </div>
+        <div class="col-md-4">
+          <select [(ngModel)]="role" (change)="apply()" class="form-select">
+            <option value="">All roles</option>
+            <option value="User">User</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div class="col-md-2 text-end">
+          <button class="btn btn-sm btn-link text-danger" (click)="clearFilters()">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-info">
+          <tr>
+            <th style="width:90px;">ID</th>
+            <th>Username</th>
+            <th style="width:160px;">Role</th>
+            <th style="width:220px;" class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of filtered">
+            <td class="fw-semibold text-muted">#{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td>
+              <span class="badge bg-secondary" *ngIf="u.role === 'User'">
+                <i class="bi bi-person"></i> User
+              </span>
+              <span class="badge bg-primary" *ngIf="u.role === 'Admin'">
+                <i class="bi bi-shield-lock"></i> Admin
+              </span>
+            </td>
+            <td class="text-center">
+              <button *ngIf="u.id !== currentUserId"  
+                class="btn btn-sm btn-outline-primary me-2"
+                (click)="openEdit(u)">
+                <i class="bi bi-pencil-square"></i> Edit
+              </button>
+              <button *ngIf="u.id !== currentUserId"
+                class="btn btn-sm btn-outline-danger"
+                (click)="remove(u)">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && !filtered.length">
+            <td colspan="4" class="text-center text-muted py-4">
+              <i class="bi bi-search"></i> No users found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal-backdrop fade show" *ngIf="showEdit"
+     style="display:block; background: rgba(0,0,0,.35);"></div>
+
+<div class="modal fade show" tabindex="-1" role="dialog" *ngIf="showEdit"
+     style="display:block;">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-pencil-square me-2"></i>Edit User
+        </h5>
+        <button type="button" class="btn-close btn-close-white" aria-label="Close"
+                (click)="closeEdit()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input [(ngModel)]="editForm.username" class="form-control" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Role</label>
+          <select [(ngModel)]="editForm.role" class="form-select">
+            <option value="User">User</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">New Password (optional)</label>
+          <input [(ngModel)]="editForm.newPassword" type="password" class="form-control"
+                 placeholder="Leave blank to keep current password" />
+          <div class="form-text text-muted">
+            If set, backend will hash it (expects raw password in <code>PasswordHash</code>).
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeEdit()">Cancel</button>
+        <button class="btn btn-success" [disabled]="saving" (click)="saveEdit()">
+          {{ saving ? 'Saving…' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

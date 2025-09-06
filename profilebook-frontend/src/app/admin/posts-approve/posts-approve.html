@@ -1,0 +1,104 @@
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+    <h3 class="m-0 text-teal">
+      <i class="bi bi-check2-circle me-2"></i> Admin • Approve Posts
+    </h3>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="/admin/reports">
+        <i class="bi bi-flag me-1"></i> Reports
+      </a>
+      <a class="btn btn-outline-secondary" href="/posts">
+        <i class="bi bi-card-text me-1"></i> User Posts
+      </a>
+      <a class="btn btn-outline-secondary" href="/admin/users">
+        <i class="bi bi-people me-1"></i> Manage Users
+      </a>
+      <button class="btn btn-outline-primary" (click)="fetch()" [disabled]="loading">
+        <i class="bi bi-arrow-repeat me-1"></i>
+        {{ loading ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text bg-light">
+              <i class="bi bi-search"></i>
+            </span>
+            <input [(ngModel)]="q" (input)="apply()" class="form-control"
+                   placeholder="Search content, username, or userId…" />
+          </div>
+        </div>
+        <div class="col-md-6 text-end">
+          <button class="btn btn-sm btn-link text-danger" (click)="clear()">
+            <i class="bi bi-x-circle"></i> Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Posts List -->
+  <div class="card shadow-sm border-0">
+    <div *ngIf="!loading && !filtered.length" class="text-center text-muted py-5">
+      <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+      No pending posts for approval.
+    </div>
+
+    <div class="list-group list-group-flush">
+      <div *ngFor="let p of filtered"
+           class="list-group-item py-3 border-0 border-bottom bg-light-subtle">
+        <div class="d-flex gap-3">
+          
+          <!-- Post Image -->
+          <img *ngIf="p.postImage"
+               [src]="'http://localhost:5293/' + normalizePath(p.postImage)"
+               class="rounded shadow-sm"
+               style="width:100px;height:100px;object-fit:cover" />
+
+          <!-- Post Content -->
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="fw-bold text-dark">
+                  {{ p.username || p.user?.username || ('User #' + (p.userId || '')) }}
+                </div>
+                <div class="small text-muted">
+                  Post #{{ p.id }} · 👍 {{ p.likeCount || 0 }}
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-success px-3" (click)="approve(p)">
+                  <i class="bi bi-check-lg"></i> Approve
+                </button>
+                <button class="btn btn-sm btn-outline-danger px-3" (click)="reject(p)">
+                  <i class="bi bi-x-lg"></i> Reject
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-2 text-secondary">
+              {{ p.content || '— No text content —' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!--  Custom Teal Accent -->
+<style>
+  .text-teal { color: #00897b; } /* teal accent */
+  .bg-light-subtle { background-color: #f9fdfc; }
+  .list-group-item:hover { background-color: #f1fbfa; transition: 0.2s; }
+</style>
